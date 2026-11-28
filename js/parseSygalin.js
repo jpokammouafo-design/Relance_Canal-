@@ -6,10 +6,17 @@ function toISODate(ddmmyyyy) {
   return `${y}-${m}-${d}`;
 }
 
+// Dans le fichier réel exporté par Sygalin, les champs d'un même bloc ne
+// sont pas séparés par des retours à la ligne mais par de longues suites
+// d'espaces (le bloc est une seule ligne) ; une valeur ne contient elle-même
+// jamais 3 espaces consécutifs ou plus, donc une suite de 3+ espaces (ou la
+// fin du texte) marque la fin d'une valeur, qu'elle qu'en soit le séparateur
+// avec son libellé (parfois 1 espace, parfois une suite d'espaces).
 function extractLabel(text, label) {
-  const re = new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\n?\\s*([^\\n]*)');
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(escaped + '\\s*([\\s\\S]*?)(?:\\s{3,}|$)');
   const m = text.match(re);
-  return m ? m[1].trim() : '';
+  return m ? m[1].replace(/\s{2,}/g, ' ').trim() : '';
 }
 
 export function parseTicketBlock(text) {
@@ -19,8 +26,7 @@ export function parseTicketBlock(text) {
   const fermetureMatch = text.match(/Fermé le (\d{2}-\d{2}-\d{4})/);
   const dateFermetureISO = fermetureMatch ? toISODate(fermetureMatch[1]) : null;
 
-  const etatMatch = text.match(/Etat\s*:\s*\n?\s*([^\n]+)/);
-  const etat = etatMatch ? etatMatch[1].trim() : null;
+  const etat = extractLabel(text, 'Etat :') || null;
 
   return { ticketId, dateFermetureISO, etat };
 }

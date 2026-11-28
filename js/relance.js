@@ -12,8 +12,17 @@ export function palierDu(client, todayISO) {
 
   const joursRestants = daysBetween(todayISO, client.echeance);
 
+  // Un palier déjà envoyé « supersède » tout palier antérieur (seuil plus
+  // grand) qui n'aurait jamais été envoyé : sans cette règle, après avoir
+  // sauté directement à J0 (ex. première ouverture de l'appli ce jour-là),
+  // J-3/J-1 seraient proposés après coup alors qu'ils n'ont plus de sens.
+  const sentSeuils = client.paliersEnvoyes
+    .map((id) => PALIERS.find((p) => p.id === id)?.seuil)
+    .filter((s) => s !== undefined);
+  const minSentSeuil = sentSeuils.length ? Math.min(...sentSeuils) : Infinity;
+
   const candidats = PALIERS.filter(
-    (p) => p.seuil >= joursRestants && !client.paliersEnvoyes.includes(p.id)
+    (p) => p.seuil >= joursRestants && p.seuil < minSentSeuil
   );
   if (candidats.length === 0) return null;
 

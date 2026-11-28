@@ -27,6 +27,13 @@ test('palierDu propose le palier le plus avancé non envoyé en cas de rattrapag
   assert.equal(palierDu(c, '2026-11-25'), 'J+3');
 });
 
+test('palierDu ne revient pas à un palier plus ancien une fois un palier plus avancé envoyé le même jour', () => {
+  // J0 envoyé alors que J-3 et J-1 n'avaient jamais été envoyés (ex: app ouverte pour la
+  // première fois le jour J0) -> ne doit JAMAIS proposer J-3 ou J-1 après coup le même jour.
+  const c = { echeance: '2026-11-28', paliersEnvoyes: ['J0'], exclusRelancePourEcheance: null, echeanceId: '2026-11-28' };
+  assert.equal(palierDu(c, '2026-11-28'), null);
+});
+
 test('palierDu retourne null pour un client exclu sur l\'échéance en cours', () => {
   const c = { echeance: '2026-12-01', paliersEnvoyes: [], exclusRelancePourEcheance: '2026-12-01', echeanceId: '2026-12-01' };
   assert.equal(palierDu(c, '2026-12-01'), null);

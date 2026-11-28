@@ -1,1 +1,142 @@
-/* Styles de l'application — construits à la Tâche 11. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f4f6fb;
+  color: #0b1f3a;
+  padding-bottom: 72px; /* laisse la place à la barre d'onglets fixe */
+}
+
+.app-header {
+  background: #0b1f3a;
+  color: white;
+  padding: 16px;
+  text-align: center;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+#app {
+  padding: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: white;
+  border-top: 1px solid #ddd;
+}
+
+.tab-button {
+  flex: 1;
+  padding: 12px 4px;
+  font-size: 0.8rem;
+  border: none;
+  background: none;
+  color: #0b1f3a;
+}
+
+.tab-button.active {
+  font-weight: bold;
+  border-top: 3px solid #0b1f3a;
+}
+
+.big-button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin: 8px 0;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 10px;
+  background: #0b1f3a;
+  color: white;
+}
+
+.big-button.secondary {
+  background: #e4e9f2;
+  color: #0b1f3a;
+}
+
+.card {
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.stat-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stat-tile {
+  flex: 1;
+  text-align: center;
+  background: white;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.stat-tile .value {
+  font-size: 1.6rem;
+  font-weight: bold;
+  display: block;
+}
+
+.alert {
+  background: #fff3cd;
+  border: 1px solid #ffe69c;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.badge-check {
+  display: inline-block;
+  background: #ffe0e0;
+  color: #9a1f1f;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+}
+
+.outcome-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.outcome-buttons button {
+  flex: 1 1 45%;
+  padding: 10px;
+  font-size: 0.85rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+}
+
+textarea {
+  width: 100%;
+  min-height: 90px;
+  margin-bottom: 12px;
+  font-family: inherit;
+}
+
+label {
+  font-weight: bold;
+}

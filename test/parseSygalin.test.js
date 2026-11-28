@@ -2,25 +2,33 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseTicketBlock, parseInfosClientBlock, parseFormuleBlock, extractTicketRows, buildClientsFromRows } from '../js/parseSygalin.js';
 
+// Dans le vrai fichier Sygalin, un bloc est une seule ligne : les champs
+// sont séparés par de longues suites d'espaces, jamais par des retours à
+// la ligne — vérifié en Tâche 11 en rejouant le pipeline sur le vrai
+// fichier fourni (voir le ledger). GAP reproduit cette suite d'espaces.
+const GAP = ' '.repeat(50);
+
 // Données fictives, structurellement identiques aux blocs réels de l'export
 // Sygalin (mêmes libellés, même mise en forme) — voir la note de la Tâche 1
 // dans le ledger : aucune vraie donnée d'abonné n'est committée dans le code.
-const TICKET_REABO_TRAITE = `N°000000000000
-ouvert le 31-10-2026 19:25:44 (UTC +1)
-Fermé le 31-10-2026 19:28:56 (UTC +1)
-Etat :
-TRAITÉ`;
+const TICKET_REABO_TRAITE = [
+  'N°000000000000',
+  'ouvert le 31-10-2026 19:25:44 (UTC +1)',
+  'Fermé le 31-10-2026 19:28:56 (UTC +1)',
+  'Etat :',
+  'TRAITÉ',
+].join(GAP);
 
-const INFOS_CLIENT = `Nom : CLIENT TEST .
-N° Carte : 00000000000000
-Tél. 1 : 600000000
-Tél. 2 : 600000000
-Montant : 7,000 XAF
-Durée : 1 mois`;
+const INFOS_CLIENT = [
+  'Nom : CLIENT TEST .',
+  'N° Carte : 00000000000000',
+  'Tél. 1 : 600000000',
+  'Tél. 2 : 600000000',
+  'Montant : 7,000 XAF',
+  'Durée : 1 mois',
+].join(GAP);
 
-const FORMULE_REABO = `De : ACCESS
-Option : PRMMT
-Durée : 1 MOIS`;
+const FORMULE_REABO = ['De : ACCESS', 'Option : PRMMT', 'Durée : 1 MOIS'].join(GAP);
 
 test('parseTicketBlock lit état TRAITÉ et la date de fermeture', () => {
   const r = parseTicketBlock(TICKET_REABO_TRAITE);
@@ -29,7 +37,7 @@ test('parseTicketBlock lit état TRAITÉ et la date de fermeture', () => {
 });
 
 test('parseTicketBlock renvoie null si aucune date de fermeture (ticket encore ouvert)', () => {
-  const ouvert = `N°1\nouvert le 01-11-2026 10:00:00 (UTC +1)\nEtat :\nEN COURS`;
+  const ouvert = ['N°1', 'ouvert le 01-11-2026 10:00:00 (UTC +1)', 'Etat :', 'EN COURS'].join(GAP);
   assert.equal(parseTicketBlock(ouvert).dateFermetureISO, null);
 });
 
@@ -47,31 +55,33 @@ test('parseFormuleBlock lit le bouquet pour un REABONNEMENT (champ "De :")', () 
   assert.equal(r.option, 'PRMMT');
 });
 
-const TICKET_REABO_PLUS_ANCIEN = `N°000000000001
-ouvert le 01-10-2026 09:00:00 (UTC +1)
-Fermé le 01-10-2026 09:05:00 (UTC +1)
-Etat :
-TRAITÉ`;
+const TICKET_REABO_PLUS_ANCIEN = [
+  'N°000000000001',
+  'ouvert le 01-10-2026 09:00:00 (UTC +1)',
+  'Fermé le 01-10-2026 09:05:00 (UTC +1)',
+  'Etat :',
+  'TRAITÉ',
+].join(GAP);
 
-const TICKET_UPGRADE_PLUS_RECENT = `N°000000000002
-ouvert le 15-11-2026 10:00:00 (UTC +1)
-Fermé le 15-11-2026 10:05:00 (UTC +1)
-Etat :
-TRAITÉ`;
+const TICKET_UPGRADE_PLUS_RECENT = [
+  'N°000000000002',
+  'ouvert le 15-11-2026 10:00:00 (UTC +1)',
+  'Fermé le 15-11-2026 10:05:00 (UTC +1)',
+  'Etat :',
+  'TRAITÉ',
+].join(GAP);
 
-const FORMULE_UPGRADE = `De : ACCESS A :ACCESS
-Option : ENGLISH PLUS DD + 5000 A :`;
+const FORMULE_UPGRADE = ['De : ACCESS A :ACCESS', 'Option : ENGLISH PLUS DD + 5000 A :'].join(GAP);
 
-const TICKET_REJETE_PLUS_RECENT = `N°000000000003
-ouvert le 20-11-2026 10:00:00 (UTC +1)
-Fermé le 20-11-2026 10:05:00 (UTC +1)
-Etat :
-REJETÉ`;
+const TICKET_REJETE_PLUS_RECENT = [
+  'N°000000000003',
+  'ouvert le 20-11-2026 10:00:00 (UTC +1)',
+  'Fermé le 20-11-2026 10:05:00 (UTC +1)',
+  'Etat :',
+  'REJETÉ',
+].join(GAP);
 
-const TICKET_OUVERT = `N°000000000004
-ouvert le 25-11-2026 10:00:00 (UTC +1)
-Etat :
-EN COURS`;
+const TICKET_OUVERT = ['N°000000000004', 'ouvert le 25-11-2026 10:00:00 (UTC +1)', 'Etat :', 'EN COURS'].join(GAP);
 
 function infosClientPourCarte(cardNumber) {
   return INFOS_CLIENT.replace('00000000000000', cardNumber);

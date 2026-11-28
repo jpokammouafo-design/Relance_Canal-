@@ -6,10 +6,23 @@
   <title>Relance Canal+ Lydy Shop</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-  <h1>Relance Canal+ Lydy Shop</h1>
-  <p>L'application est en construction.</p>
+  <header class="app-header">
+    <h1>Relance Canal+ Lydy Shop</h1>
+  </header>
+
+  <main id="app"></main>
+
+  <nav class="tab-bar">
+    <button class="tab-button" data-screen="accueil">Accueil</button>
+    <button class="tab-button" data-screen="liste-du-jour">Aujourd'hui</button>
+    <button class="tab-button" data-screen="import">Import</button>
+    <button class="tab-button" data-screen="sauvegarde">Sauvegarde</button>
+    <button class="tab-button" data-screen="reglages">Réglages</button>
+  </nav>
+
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
