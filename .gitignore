@@ -1,0 +1,19 @@
+# Données personnelles des abonnés et documents internes — ne jamais publier
+# sur le dépôt GitHub Pages public (noms, téléphones, numéros de carte).
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.docx
+*.pptx
+Instructions.txt
+
+# Documents de conception internes (contiennent des extraits réels de
+# l'export Sygalin, donc des données personnelles d'abonnés) — gardés en
+# local pour Justin, jamais publiés sur le dépôt GitHub Pages public.
+docs/
+
+# Artefacts de développement
+node_modules/
+.superpowers/
+*.log
