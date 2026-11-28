@@ -1,3 +1,6 @@
+import { addMonths } from './dateUtils.js';
+import { normalizeCameroonPhone } from './phone.js';
+
 function toISODate(ddmmyyyy) {
   const [d, m, y] = ddmmyyyy.split('-');
   return `${y}-${m}-${d}`;
@@ -40,4 +43,66 @@ export function parseFormuleBlock(text) {
   const duree = extractLabel(text, 'Durée :');
 
   return { bouquet, option, duree };
+}
+
+export function extractTicketRows(sheetRows) {
+  const rows = [];
+  for (const row of sheetRows) {
+    const [numero, ticketText, type, , infosClientText, formuleText] = row;
+    if (typeof numero !== 'number') continue; // ignore titre, en-tête, lignes vides
+    rows.push({ type, ticketText, infosClientText, formuleText });
+  }
+  return rows;
+}
+
+function moisDepuisDuree(duree) {
+  const m = String(duree).match(/(\d+)\s*mois/i);
+  return m ? Number(m[1]) : 1;
+}
+
+export function buildClientsFromRows(rows, today) {
+  const byCard = new Map();
+
+  for (const row of rows) {
+    if (row.type !== 'REABONNEMENT') continue;
+    const ticket = parseTicketBlock(row.ticketText);
+    if (ticket.etat !== 'TRAITÉ') continue;
+    if (!ticket.dateFermetureISO) continue;
+
+    const infos = parseInfosClientBlock(row.infosClientText);
+    const formule = parseFormuleBlock(row.formuleText);
+
+    const existing = byCard.get(infos.cardNumber);
+    if (existing && existing.ticket.dateFermetureISO >= ticket.dateFermetureISO) continue;
+
+    byCard.set(infos.cardNumber, { ticket, infos, formule });
+  }
+
+  const clients = [];
+  for (const [cardNumber, { ticket, infos, formule }] of byCard) {
+    const echeance = addMonths(ticket.dateFermetureISO, moisDepuisDuree(formule.duree || infos.duree));
+    const phoneWhatsApp = normalizeCameroonPhone(infos.tel1);
+
+    clients.push({
+      cardNumber,
+      nom: infos.nom,
+      tel1: infos.tel1,
+      tel2: infos.tel2,
+      phoneWhatsApp,
+      phoneNeedsCheck: phoneWhatsApp === null,
+      bouquet: formule.bouquet,
+      option: formule.option,
+      montant: infos.montant,
+      duree: formule.duree || infos.duree,
+      dateDernierReabo: ticket.dateFermetureISO,
+      echeance,
+      echeanceId: echeance,
+      paliersEnvoyes: [],
+      exclusRelancePourEcheance: null,
+      historique: [{ date: ticket.dateFermetureISO, type: 'reabonnement', detail: `Ticket ${ticket.ticketId}` }],
+      dateCreation: today,
+    });
+  }
+
+  return clients;
 }
